@@ -1,0 +1,30 @@
+# Terraform : fichiers locaux et state (peut contenir des secrets)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+
+# Variables locales : valeurs propres à chaque poste, parfois sensibles
+*.tfvars
+*.tfvars.json
+
+# Secrets et accès
+.env
+.env.*
+*.pem
+*.key
+kubeconfig*
+.aws/
+
+# Python
+__pycache__/
+.venv/
+
+# Système et éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
