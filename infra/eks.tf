@@ -34,9 +34,58 @@ module "eks" {
       max_size       = 2
       desired_size   = 1
     }
+
+    # Nœuds GPU, éteints par défaut : on les allume avec la commande "gpu_on".
+    gpu = {
+      ami_type       = "AL2023_x86_64_NVIDIA"
+      instance_types = ["g6.xlarge"]
+      min_size       = 0
+      max_size       = 2
+      desired_size   = 0
+
+      labels = { workload = "gpu" }
+
+      # Seuls les pods qui tolèrent cette marque peuvent aller sur ces nœuds.
+      taints = {
+        gpu = {
+          key    = "nvidia.com/gpu"
+          value  = "true"
+          effect = "NO_SCHEDULE"
+        }
+      }
+
+      # Place les images et les données des pods sur le disque NVMe de 250 Go de la machine.
+      cloudinit_pre_nodeadm = [{
+        content_type = "application/node.eks.aws"
+        content      = <<-EOT
+          apiVersion: node.eks.aws/v1alpha1
+          kind: NodeConfig
+          spec:
+            instance:
+              localStorage:
+                strategy: RAID0
+        EOT
+      }]
+    }
   }
 }
 
 output "kubectl_config" {
   value = "aws eks update-kubeconfig --name ${module.eks.cluster_name} --region eu-north-1 --profile llm"
+}
+
+locals {
+  gpu_scale = join(" ", [
+    "aws eks update-nodegroup-config --cluster-name ${module.eks.cluster_name}",
+    "--nodegroup-name ${split(":", module.eks.eks_managed_node_groups["gpu"].node_group_id)[1]}",
+    "--region eu-north-1 --profile llm --scaling-config",
+  ])
+}
+
+output "gpu_on" {
+  value = "${local.gpu_scale} minSize=0,maxSize=2,desiredSize=1"
+}
+
+output "gpu_off" {
+  value = "${local.gpu_scale} minSize=0,maxSize=2,desiredSize=0"
 }
