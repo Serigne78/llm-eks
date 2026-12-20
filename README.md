@@ -2,7 +2,7 @@
 
 Servir un LLM open source sur Kubernetes (AWS EKS) avec vLLM, puis mesurer ce qu'apporte un routage adapté aux LLM (llm-d) face à un Service Kubernetes classique.
 
-> **Projet en cours.** Le stockage du state et le réseau sont écrits en Terraform ; le cluster vient ensuite.
+> **Projet en cours.** Le stockage du state, le réseau et le cluster EKS sont écrits en Terraform ; le modèle vient ensuite.
 
 ## Objectifs
 
@@ -35,7 +35,7 @@ Prometheus + Grafana     métriques
 
 - [x] State Terraform distant : bucket S3 privé, chiffré et versionné
 - [x] Réseau : VPC, sous-réseaux publics et privés, NAT gateway
-- [ ] Cluster EKS
+- [x] Cluster EKS : nœud CPU en réseau privé, API limitée à une adresse IP
 - [ ] vLLM sur GPU
 - [ ] Monitoring : Prometheus et Grafana
 - [ ] Interface : Open WebUI
@@ -61,9 +61,18 @@ Le nom du bucket est unique dans tout AWS. Pour réutiliser ce code, remplacez-l
 2. lancez `terraform init`, puis `terraform apply` ;
 3. remettez le bloc et lancez `terraform init -migrate-state`.
 
+Pour le réseau et le cluster, dans `infra/` :
+
+1. copiez `terraform.tfvars.example` en `terraform.tfvars` et mettez-y votre adresse IP publique ;
+2. lancez `terraform init`, puis `terraform apply` ;
+3. en fin de session, lancez `terraform destroy` : le cluster et la NAT gateway sont facturés à l'heure.
+
 ## Sécurité
 
 - Identifiants AWS temporaires, sans clé d'accès permanente
 - Aucun secret ni state dans Git
 - Accès public au bucket entièrement bloqué
 - `prevent_destroy` sur le bucket du state
+- Nœuds en sous-réseaux privés, sans adresse IP publique
+- API du cluster joignable depuis une seule adresse IP, avec journaux d'audit
+- IMDSv2 obligatoire sur les nœuds
