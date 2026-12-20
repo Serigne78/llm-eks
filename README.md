@@ -2,7 +2,7 @@
 
 Servir un LLM open source sur Kubernetes (AWS EKS) avec vLLM, puis mesurer ce qu'apporte un routage adapté aux LLM (llm-d) face à un Service Kubernetes classique.
 
-> **Projet en cours.** Seul le stockage du state Terraform est déployé pour l'instant.
+> **Projet en cours.** Le stockage du state et le réseau sont écrits en Terraform ; le cluster vient ensuite.
 
 ## Objectifs
 
@@ -34,7 +34,7 @@ Prometheus + Grafana     métriques
 ## Avancement
 
 - [x] State Terraform distant : bucket S3 privé, chiffré et versionné
-- [ ] Réseau : VPC, sous-réseaux publics et privés
+- [x] Réseau : VPC, sous-réseaux publics et privés, NAT gateway
 - [ ] Cluster EKS
 - [ ] vLLM sur GPU
 - [ ] Monitoring : Prometheus et Grafana
@@ -47,6 +47,7 @@ Prometheus + Grafana     métriques
 | Dossier | Rôle |
 |---|---|
 | `bootstrap/` | Crée le bucket S3 qui stocke le state Terraform |
+| `infra/` | Réseau, puis cluster EKS : créé et détruit à chaque session |
 
 Le bootstrap a son propre state : le cluster est détruit après chaque session, le bucket doit rester.
 
