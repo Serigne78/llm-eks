@@ -37,8 +37,9 @@ module "eks" {
 
     # Nœuds GPU, éteints par défaut : on les allume avec la commande "gpu_on".
     gpu = {
-      ami_type       = "AL2023_x86_64_NVIDIA"
-      instance_types = ["g6.xlarge"]
+      ami_type = "AL2023_x86_64_NVIDIA"
+      # Par ordre de préférence : la g5.xlarge sert de secours quand AWS manque de g6.xlarge.
+      instance_types = ["g6.xlarge", "g5.xlarge"]
       min_size       = 0
       max_size       = 2
       desired_size   = 0
