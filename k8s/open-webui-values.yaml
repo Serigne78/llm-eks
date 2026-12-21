@@ -31,9 +31,36 @@ extraEnvVars:
   - name: DEFAULT_MODEL_METADATA
     value: '{"capabilities": {"builtin_tools": false}}'
 
+  # Personnalisation de l'interface, gardée dans Git car il n'y a pas de disque permanent.
+  - name: WEBUI_NAME
+    value: "SerigneGPT"
+  - name: DEFAULT_LOCALE
+    value: "fr-FR"
+  - name: DEFAULT_MODELS
+    value: "chat"
+  - name: DEFAULT_PROMPT_SUGGESTIONS
+    value: '[{"title": ["Kubernetes", "expliqué simplement"], "content": "Explique-moi Kubernetes simplement. /no_think"}, {"title": ["Un conseil", "pour un entretien DevSecOps"], "content": "Donne-moi un conseil pour un entretien DevSecOps. /no_think"}]'
+  - name: WEBUI_BANNERS
+    value: '[{"id": "demo", "type": "info", "title": "Démo", "content": "Projet personnel : ne partagez rien de sensible.", "dismissible": true, "timestamp": 0}]'
+  - name: DEFAULT_MODEL_PARAMS
+    value: '{"system": "Tu es un assistant qui répond en français, de façon claire et concise."}'
+
 resources:
   requests:
     cpu: 250m
     memory: 1Gi
   limits:
     memory: 2Gi
+
+# Thème : la ConfigMap open-webui-theme remplace le fichier custom.css, vide par défaut.
+# subPath ne remplace que ce fichier, pas tout le dossier static.
+volumes:
+  - name: theme
+    configMap:
+      name: open-webui-theme
+volumeMounts:
+  container:
+    - name: theme
+      mountPath: /app/backend/open_webui/static/custom.css
+      subPath: custom.css
+      readOnly: true

@@ -1,0 +1,78 @@
+# Thème de SerigneGPT : sombre, avec un halo violet.
+# Open WebUI charge toujours /static/custom.css, vide par défaut :
+# cette ConfigMap est montée à sa place (voir open-webui-values.yaml).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: open-webui-theme
+  namespace: chat
+data:
+  custom.css: |
+    /* 1. Palette : gris légèrement violets, en remplaçant les variables prévues par Open WebUI */
+    html.dark {
+      --app-base-1000: oklch(8% 0.012 295);
+      --app-base-950: oklch(13% 0.014 295);
+      --app-base-900: oklch(16% 0.016 295);
+      --app-base-850: oklch(20% 0.018 295);
+      --app-base-800: oklch(26% 0.02 295);
+      --app-base-700: oklch(37% 0.02 295);
+      --app-base-600: oklch(49% 0.018 295);
+      --app-base-500: oklch(62% 0.016 295);
+      --app-base-400: oklch(73% 0.012 295);
+      --app-base-300: oklch(83% 0.01 295);
+      --app-base-200: oklch(90% 0.008 295);
+      --app-base-100: oklch(95% 0.005 295);
+      --app-base-50: oklch(98% 0.003 295);
+      --sgpt-violet: #b18cff;
+      --sgpt-rose: #e879f9;
+    }
+
+    /* 2. Le halo violet en haut à droite */
+    html.dark body {
+      background-color: var(--color-base-950);
+    }
+    html.dark #chat-container {
+      background-image:
+        radial-gradient(ellipse 45% 55% at 100% 0%, rgb(177 140 255 / 0.28), transparent 70%),
+        radial-gradient(ellipse 30% 35% at 85% 0%, rgb(232 121 249 / 0.12), transparent 70%);
+      background-repeat: no-repeat;
+    }
+
+    /* 3. La zone de saisie : bord violet lumineux et coins arrondis */
+    html.dark #chat-input-container {
+      border: 1px solid rgb(177 140 255 / 0.55) !important;
+      border-radius: 1.25rem !important;
+      box-shadow:
+        0 0 0 1px rgb(177 140 255 / 0.12),
+        0 10px 45px -10px rgb(177 140 255 / 0.55);
+    }
+
+    /* 4. Le bouton d'envoi en dégradé */
+    html.dark #send-message-button {
+      background-image: linear-gradient(135deg, var(--sgpt-violet), var(--sgpt-rose)) !important;
+      color: #fff !important;
+      box-shadow: 0 0 18px rgb(177 140 255 / 0.5);
+    }
+
+    /* 5. Les suggestions en cartes */
+    html.dark #suggestions-container button,
+    html.dark .suggestions-container button {
+      border: 1px solid rgb(255 255 255 / 0.08) !important;
+      border-radius: 1rem !important;
+      background-color: rgb(255 255 255 / 0.02) !important;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    html.dark #suggestions-container button:hover,
+    html.dark .suggestions-container button:hover {
+      border-color: rgb(177 140 255 / 0.5) !important;
+      box-shadow: 0 0 24px -6px rgb(177 140 255 / 0.45);
+    }
+
+    /* 6. La barre latérale et le bouton « Nouvelle discussion » */
+    html.dark #sidebar {
+      border-right: 1px solid rgb(255 255 255 / 0.06);
+    }
+    html.dark #sidebar-new-chat-button {
+      border: 1px solid rgb(177 140 255 / 0.45) !important;
+      border-radius: 0.75rem !important;
+    }
