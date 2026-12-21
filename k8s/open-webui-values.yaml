@@ -1,0 +1,35 @@
+# Réglages d'Open WebUI, l'interface de chat.
+# Chart Helm : open-webui/open-webui, version 19.3.0 (Open WebUI 0.14.3)
+
+# 1. Pas d'Ollama : notre modèle tourne déjà dans vLLM.
+ollama:
+  enabled: false
+
+# Pas de pipelines ni de Redis : inutiles avec une seule copie d'Open WebUI.
+pipelines:
+  enabled: false
+websocket:
+  manager: ""
+  redis:
+    enabled: false
+
+# 2. Pas de disque permanent : le cluster est détruit à chaque session.
+persistence:
+  enabled: false
+
+# 3. Où trouver le modèle : le Service vLLM, par son nom DNS dans le cluster.
+#    Format : http://<service>.<namespace>.svc.cluster.local:<port>/v1
+enableOpenaiApi: true
+openaiBaseApiUrl: "http://vllm.llm.svc.cluster.local:8000/v1"
+openaiApiKey: "inutilise"  # vLLM ne demande pas encore de clé
+
+extraEnvVars:
+  - name: ANONYMIZED_TELEMETRY
+    value: "false"
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 1Gi
+  limits:
+    memory: 2Gi
