@@ -1,0 +1,15 @@
+# Dit à Prometheus : « lis la page /metrics des pods vLLM, toutes les 15 secondes ».
+# Il retrouve les pods par leur label, comme un Service.
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: vllm
+  namespace: llm
+spec:
+  selector:
+    matchLabels:
+      app: vllm
+  podMetricsEndpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

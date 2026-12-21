@@ -1,0 +1,49 @@
+# Réglages du monitoring : chart Helm prometheus-community/kube-prometheus-stack, version 96.9.1.
+# Il installe le Prometheus Operator, Prometheus, Grafana, node-exporter et kube-state-metrics.
+
+# Pas d'alertes : inutiles pour une démonstration.
+alertmanager:
+  enabled: false
+
+# Sur EKS, AWS gère le control plane : ses métriques ne sont pas accessibles.
+# Sans ces lignes, Prometheus afficherait ces cibles en panne.
+kubeEtcd:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+# kube-proxy n'expose ses métriques que sur le nœud lui-même.
+kubeProxy:
+  enabled: false
+
+prometheus:
+  prometheusSpec:
+    # Lire les PodMonitor et ServiceMonitor de tout le cluster,
+    # pas seulement ceux créés par ce chart.
+    podMonitorSelectorNilUsesHelmValues: false
+    serviceMonitorSelectorNilUsesHelmValues: false
+    # Le cluster est détruit chaque soir : 1 jour d'historique suffit.
+    retention: 1d
+    scrapeInterval: 15s
+    resources:
+      requests:
+        cpu: 200m
+        memory: 1Gi
+      limits:
+        memory: 2Gi
+
+grafana:
+  # Pas de adminPassword ici : le chart en génère un au hasard, dans un Secret.
+  # Jamais de mot de passe dans Git.
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard   # toute ConfigMap avec ce label devient un tableau de bord
+      searchNamespace: ALL
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 512Mi
