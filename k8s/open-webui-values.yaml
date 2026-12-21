@@ -26,6 +26,10 @@ openaiApiKey: "inutilise"  # vLLM ne demande pas encore de clé
 extraEnvVars:
   - name: ANONYMIZED_TELEMETRY
     value: "false"
+  # Sans ça, Open WebUI joint une vingtaine d'outils intégrés à chaque message :
+  # leurs descriptions dépassent à elles seules les 8 192 tokens du modèle.
+  - name: DEFAULT_MODEL_METADATA
+    value: '{"capabilities": {"builtin_tools": false}}'
 
 resources:
   requests:
